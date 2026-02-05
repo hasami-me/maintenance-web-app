@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Maintenance Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar position-fixed top-0 start-0 vh-100" style="width: 250px; padding-top: 56px;">
+        <div class="list-group list-group-flush">
+            <a href="admin-dashboard.html" class="list-group-item list-group-item-action active">
+                <i class="fas fa-home me-2"></i> Dashboard
+            </a>
+            <a href="admin-requests.html" class="list-group-item list-group-item-action">
+                <i class="fas fa-tasks me-2"></i> All Requests
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-users me-2"></i> Users
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-chart-bar me-2"></i> Reports
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-cog me-2"></i> Settings
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" style="margin-left: 250px;">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top" style="left: 250px;">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="../index.html">
+                    <i class="fas fa-tools me-2"></i>
+                    Admin Panel
+                </a>
+                <div class="d-flex align-items-center">
+                    <a href="dashboard.html" class="btn btn-outline-primary me-3">
+                        <i class="fas fa-user me-1"></i> User View
+                    </a>
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span id="adminName">Admin</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div class="container-fluid p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h2>
+                <button class="btn btn-outline-primary" onclick="loadDashboardData()">
+                    <i class="fas fa-sync me-1"></i> Refresh
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clipboard-list fa-3x text-primary mb-3"></i>
+                            <h3 class="card-title" id="totalRequests">0</h3>
+                            <p class="card-text text-muted">Total Requests</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+                            <h3 class="card-title" id="pendingRequests">0</h3>
+                            <p class="card-text text-muted">Pending</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-spinner fa-3x text-info mb-3"></i>
+                            <h3 class="card-title" id="inProgressRequests">0</h3>
+                            <p class="card-text text-muted">In Progress</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <h3 class="card-title" id="completedRequests">0</h3>
+                            <p class="card-text text-muted">Completed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Critical Requests Alert -->
+            <div class="alert alert-danger d-flex align-items-center mb-4" id="criticalAlert" style="display: none;">
+                <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                <div>
+                    <strong>Critical Requests!</strong> There are <span id="criticalCount">0</span> critical priority requests pending.
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Requests by Status</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Requests by Category</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Requests Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Requests</h5>
+                    <a href="admin-requests.html" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>User</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentRequestsTable">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Users -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Most Active Users</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Total Requests</th>
+                                    <th>Pending</th>
+                                    <th>Completed</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topUsersTable">
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center py-4" style="background: var(--primary-color); color: white;">
+            <p class="mb-0 small">&copy; 2024 Maintenance Portal. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        // Require admin authentication
+        Auth.requireAdmin();
+
+        let statusChart = null;
+        let categoryChart = null;
+
+        // Get user data
+        const user = Auth.getCurrentUser();
+        if (user) {
+            document.getElementById('adminName').textContent = user.fullName || user.email;
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                const statsResponse = await api.admin.getStatistics();
+                const requestsResponse = await api.admin.getAllRequests({ pageSize: 5 });
+                const topUsersResponse = await api.admin.getTopUsers(5);
+
+                if (statsResponse.success && statsResponse.data) {
+                    updateStats(statsResponse.data);
+                    renderCharts(statsResponse.data);
+                }
+
+                if (requestsResponse.success && requestsResponse.data) {
+                    renderRecentRequests(requestsResponse.data.requests || []);
+                }
+
+                if (topUsersResponse.success && topUsersResponse.data) {
+                    renderTopUsers(topUsersResponse.data);
+                }
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        // Update stats
+        function updateStats(stats) {
+            document.getElementById('totalRequests').textContent = stats.totalRequests || 0;
+            document.getElementById('pendingRequests').textContent = stats.pendingRequests || 0;
+            document.getElementById('inProgressRequests').textContent = stats.inProgressRequests || 0;
+            document.getElementById('completedRequests').textContent = stats.completedRequests || 0;
+
+            // Critical alert
+            const criticalAlert = document.getElementById('criticalAlert');
+            if (stats.criticalPriorityRequests > 0) {
+                criticalAlert.style.display = 'flex';
+                document.getElementById('criticalCount').textContent = stats.criticalPriorityRequests;
+            } else {
+                criticalAlert.style.display = 'none';
+            }
+        }
+
+        // Render charts
+        function renderCharts(stats) {
+            // Status Chart
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            if (statusChart) statusChart.destroy();
+
+            statusChart = new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'In Progress', 'Completed', 'Cancelled'],
+                    datasets: [{
+                        data: [
+                            stats.pendingRequests || 0,
+                            stats.inProgressRequests || 0,
+                            stats.completedRequests || 0,
+                            stats.cancelledRequests || 0
+                        ],
+                        backgroundColor: ['#ffc107', '#17a2b8', '#28a745', '#dc3545']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Category Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            if (categoryChart) categoryChart.destroy();
+
+            const categories = stats.requestsByCategory || {};
+            categoryChart = new Chart(categoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(categories),
+                    datasets: [{
+                        label: 'Requests',
+                        data: Object.values(categories),
+                        backgroundColor: '#3498db'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Render recent requests
+        function renderRecentRequests(requests) {
+            const table = document.getElementById('recentRequestsTable');
+            
+            if (!requests || requests.length === 0) {
+                table.innerHTML = '<tr><td colspan="8" class="text-center py-4">No recent requests</td></tr>';
+                return;
+            }
+
+            let html = '';
+            requests.forEach(request => {
+                html += `
+                    <tr>
+                        <td>#${request.id}</td>
+                        <td>${Utils.escapeHtml(request.title)}</td>
+                        <td>${Utils.escapeHtml(request.userName)}</td>
+                        <td>${request.category}</td>
+                        <td>${Utils.getPriorityBadge(request.priority)}</td>
+                        <td>${Utils.getStatusBadge(request.status)}</td>
+                        <td>${Utils.formatRelativeTime(request.createdAt)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="alert('View request details - ID: ${request.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            table.innerHTML = html;
+        }
+
+        // Render top users
+        function renderTopUsers(users) {
+            const table = document.getElementById('topUsersTable');
+            
+            if (!users || users.length === 0) {
+                table.innerHTML = '<tr><td colspan="5" class="text-center py-4">No users found</td></tr>';
+                return;
+            }
+
+            let html = '';
+            users.forEach(user => {
+                html += `
+                    <tr>
+                        <td><i class="fas fa-user me-2 text-muted"></i>${Utils.escapeHtml(user.fullName)}</td>
+                        <td>${Utils.escapeHtml(user.email)}</td>
+                        <td>${user.totalRequests}</td>
+                        <td>${user.pendingRequests}</td>
+                        <td>${user.completedRequests}</td>
+                    </tr>
+                `;
+            });
+
+            table.innerHTML = html;
+        }
+
+        // Initialize
+        loadDashboardData();
+    </script>
+</body>
+</html>
+

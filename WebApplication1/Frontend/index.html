@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Maintenance Service Portal</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="css/style.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --dark-bg: #1a1a2e;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            min-height: 100vh;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 50px;
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-inprogress {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .priority-high {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        
+        .priority-critical {
+            color: #dc3545;
+            font-weight: 700;
+        }
+        
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .sidebar {
+            background: var(--primary-color);
+            min-height: calc(100vh - 56px);
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 20px;
+            border-radius: 5px;
+            margin: 2px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .nav-link.active {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .table thead th {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+        }
+        
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Loader -->
+    <div id="pageLoader" class="page-loader" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-tools me-2"></i>
+                Maintenance Portal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="navLinks">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item" id="navLogin">
+                        <a class="nav-link" href="pages/login.html">Login</a>
+                    </li>
+                    <li class="nav-item" id="navRegister">
+                        <a class="nav-link btn btn-primary text-white ms-2" href="pages/register.html">Register</a>
+                    </li>
+                    <li class="nav-item dropdown" id="navUser" style="display: none;">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span id="userName">User</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="pages/dashboard.html">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="pages/new-request.html">New Request</a></li>
+                            <li><a class="dropdown-item" href="pages/my-requests.html">My Requests</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item" id="navAdmin" style="display: none;">
+                        <a class="nav-link text-success" href="pages/admin-dashboard.html">
+                            <i class="fas fa-cog me-1"></i>Admin
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section (shown when not logged in) -->
+    <section id="heroSection" class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 text-center text-lg-start">
+                    <h1 class="display-4 fw-bold mb-4">Streamline Your Maintenance Requests</h1>
+                    <p class="lead mb-4">
+                        Submit, track, and manage maintenance requests with ease. 
+                        Real-time notifications via Telegram keep you informed every step of the way.
+                    </p>
+                    <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                        <a href="pages/register.html" class="btn btn-light btn-lg px-4">
+                            Get Started
+                        </a>
+                        <a href="#features" class="btn btn-outline-light btn-lg px-4">
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center mt-5 mt-lg-0">
+                    <img src="https://illustrations.popsy.co/gray/computer.svg" alt="Maintenance Illustration" class="img-fluid" style="max-width: 400px;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main id="mainContent" class="container my-5">
+        <!-- Features Section (shown when not logged in) -->
+        <section id="features" class="mb-5">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Why Choose Our Platform?</h2>
+                <p class="text-muted">Everything you need to manage maintenance efficiently</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 p-4 text-center">
+                        <i class="fas fa-bolt feature-icon"></i>
+                        <h4>Fast Submission</h4>
+                        <p class="text-muted">Submit maintenance requests in seconds with our intuitive interface.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 p-4 text-center">
+                        <i class="fas fa-bell feature-icon"></i>
+                        <h4>Real-time Updates</h4>
+                        <p class="text-muted">Get instant notifications via Telegram when your request status changes.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 p-4 text-center">
+                        <i class="fas fa-chart-line feature-icon"></i>
+                        <h4>Track Progress</h4>
+                        <p class="text-muted">Monitor the status of all your requests from submission to completion.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works (shown when not logged in) -->
+        <section id="howItWorks" class="mb-5">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">How It Works</h2>
+                <p class="text-muted">Simple 3-step process to get your maintenance done</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 p-4 text-center">
+                        <div class="display-4 fw-bold text-primary mb-3">1</div>
+                        <h4>Submit Request</h4>
+                        <p class="text-muted">Fill out a simple form with details about your maintenance needs.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 p-4 text-center">
+                        <div class="display-4 fw-bold text-primary mb-3">2</div>
+                        <h4>Get Assigned</h4>
+                        <p class="text-muted">Our system assigns the request to the right personnel automatically.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 p-4 text-center">
+                        <div class="display-4 fw-bold text-primary mb-3">3</div>
+                        <h4>Receive Updates</h4>
+                        <p class="text-muted">Track progress and get notified when your request is completed.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Section (shown when not logged in) -->
+        <section id="statistics" class="mb-5">
+            <div class="card bg-primary text-white p-5">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="display-4 fw-bold" id="totalRequests">0</div>
+                        <p class="mb-0">Total Requests</p>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="display-4 fw-bold" id="completedRequests">0</div>
+                        <p class="mb-0">Completed</p>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="display-4 fw-bold" id="pendingRequests">0</div>
+                        <p class="mb-0">In Progress</p>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="display-4 fw-bold" id="avgResolution">0h</div>
+                        <p class="mb-0">Avg Resolution Time</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action (shown when not logged in) -->
+        <section id="ctaSection" class="text-center mb-5">
+            <div class="card p-5 bg-light">
+                <h3 class="fw-bold mb-3">Ready to Get Started?</h3>
+                <p class="text-muted mb-4">Join thousands of users who trust our platform for their maintenance needs.</p>
+                <a href="pages/register.html" class="btn btn-primary btn-lg px-5">
+                    Create Free Account
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3"><i class="fas fa-tools me-2"></i>Maintenance Portal</h5>
+                    <p class="small">Your trusted partner for efficient maintenance management.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="index.html" class="text-white text-decoration-none">Home</a></li>
+                        <li><a href="pages/login.html" class="text-white text-decoration-none">Login</a></li>
+                        <li><a href="pages/register.html" class="text-white text-decoration-none">Register</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3">Contact</h5>
+                    <p class="small">
+                        <i class="fas fa-envelope me-2"></i>support@maintenance.com<br>
+                        <i class="fas fa-phone me-2"></i>+1 234 567 8900
+                    </p>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.2);">
+            <p class="small mb-0">&copy; 2024 Maintenance Portal. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
+

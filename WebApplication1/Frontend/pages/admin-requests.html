@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Requests - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar position-fixed top-0 start-0 vh-100" style="width: 250px; padding-top: 56px;">
+        <div class="list-group list-group-flush">
+            <a href="admin-dashboard.html" class="list-group-item list-group-item-action">
+                <i class="fas fa-home me-2"></i> Dashboard
+            </a>
+            <a href="admin-requests.html" class="list-group-item list-group-item-action active">
+                <i class="fas fa-tasks me-2"></i> All Requests
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-users me-2"></i> Users
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-chart-bar me-2"></i> Reports
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-cog me-2"></i> Settings
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" style="margin-left: 250px;">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top" style="left: 250px;">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="../index.html">
+                    <i class="fas fa-tools me-2"></i>
+                    Admin Panel
+                </a>
+                <div class="d-flex align-items-center">
+                    <a href="dashboard.html" class="btn btn-outline-primary me-3">
+                        <i class="fas fa-user me-1"></i> User View
+                    </a>
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span id="adminName">Admin</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Content -->
+        <div class="container-fluid p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-tasks me-2"></i>Manage Requests</h2>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="filterStatus" onchange="applyFilters()">
+                                <option value="">All Statuses</option>
+                                <option value="Pending">Pending</option>
+                                <option value="InProgress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Priority</label>
+                            <select class="form-select" id="filterPriority" onchange="applyFilters()">
+                                <option value="">All Priorities</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="filterCategory" onchange="applyFilters()">
+                                <option value="">All Categories</option>
+                                <option value="Electrical">Electrical</option>
+                                <option value="Plumbing">Plumbing</option>
+                                <option value="HVAC">HVAC</option>
+                                <option value="General">General</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" id="filterSearch" 
+                                   placeholder="Search by title..." onkeyup="applyFilters()">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">
+                                <i class="fas fa-times me-1"></i> Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Requests Table -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>User</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requestsTable">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <nav id="paginationNav" class="mt-4" style="display: none;">
+                        <ul class="pagination justify-content-center" id="paginationList">
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center py-4" style="background: var(--primary-color); color: white;">
+            <p class="mb-0 small">&copy; 2024 Maintenance Portal. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Status Update Modal -->
+    <div class="modal fade" id="statusModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Request Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="statusAlert"></div>
+                    <form id="statusForm">
+                        <input type="hidden" id="statusRequestId">
+                        <div class="mb-3">
+                            <label for="newStatus" class="form-label">New Status</label>
+                            <select class="form-select" id="newStatus" required>
+                                <option value="Pending">Pending</option>
+                                <option value="InProgress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                                <option value="OnHold">On Hold</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="statusNotes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="statusNotes" rows="3" 
+                                      placeholder="Add notes about this status change..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="updateStatus()">Update Status</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        // Require admin authentication
+        Auth.requireAdmin();
+
+        let allRequests = [];
+        let currentPage = 1;
+        const pageSize = 10;
+
+        // Get user data
+        const user = Auth.getCurrentUser();
+        if (user) {
+            document.getElementById('adminName').textContent = user.fullName || user.email;
+        }
+
+        // Load requests
+        async function loadRequests() {
+            try {
+                const response = await api.admin.getAllRequests({ pageSize: 100 });
+                
+                if (response.success && response.data) {
+                    allRequests = response.data.requests || [];
+                    renderRequests();
+                }
+            } catch (error) {
+                console.error('Error loading requests:', error);
+                document.getElementById('requestsTable').innerHTML = `
+                    <tr><td colspan="8" class="text-center py-4 text-danger">Failed to load requests</td></tr>
+                `;
+            }
+        }
+
+        // Render requests
+        function renderRequests() {
+            const filtered = applyFiltersToData();
+            const startIndex = (currentPage - 1) * pageSize;
+            const paginatedRequests = filtered.slice(startIndex, startIndex + pageSize);
+            
+            const table = document.getElementById('requestsTable');
+            
+            if (paginatedRequests.length === 0) {
+                table.innerHTML = '<tr><td colspan="8" class="text-center py-4">No requests found</td></tr>';
+                document.getElementById('paginationNav').style.display = 'none';
+                return;
+            }
+
+            let html = '';
+            paginatedRequests.forEach(request => {
+                html += `
+                    <tr>
+                        <td><strong>#${request.id}</strong></td>
+                        <td>${Utils.escapeHtml(request.title)}</td>
+                        <td>${Utils.escapeHtml(request.userName)}</td>
+                        <td>${request.category}</td>
+                        <td>${Utils.getPriorityBadge(request.priority)}</td>
+                        <td>${Utils.getStatusBadge(request.status)}</td>
+                        <td>${Utils.formatDate(request.createdAt)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="openStatusModal(${request.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            table.innerHTML = html;
+            renderPagination(filtered.length);
+        }
+
+        // Apply filters
+        function applyFilters() {
+            currentPage = 1;
+            renderRequests();
+        }
+
+        // Apply filters to data
+        function applyFiltersToData() {
+            const status = document.getElementById('filterStatus').value;
+            const priority = document.getElementById('filterPriority').value;
+            const category = document.getElementById('filterCategory').value;
+            const search = document.getElementById('filterSearch').value.toLowerCase();
+
+            return allRequests.filter(request => {
+                if (status && request.status !== status) return false;
+                if (priority && request.priority !== priority) return false;
+                if (category && request.category !== category) return false;
+                if (search && !request.title.toLowerCase().includes(search)) return false;
+                return true;
+            });
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterPriority').value = '';
+            document.getElementById('filterCategory').value = '';
+            document.getElementById('filterSearch').value = '';
+            currentPage = 1;
+            renderRequests();
+        }
+
+        // Render pagination
+        function renderPagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / pageSize);
+            const paginationNav = document.getElementById('paginationNav');
+            const paginationList = document.getElementById('paginationList');
+
+            if (totalPages <= 1) {
+                paginationNav.style.display = 'none';
+                return;
+            }
+
+            paginationNav.style.display = 'block';
+            
+            let html = `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <button class="page-link" onclick="changePage(${currentPage - 1})">Previous</button>
+                </li>
+            `;
+
+            for (let i = 1; i <= totalPages; i++) {
+                html += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <button class="page-link" onclick="changePage(${i})">${i}</button>
+                    </li>
+                `;
+            }
+
+            html += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <button class="page-link" onclick="changePage(${currentPage + 1})">Next</button>
+                </li>
+            `;
+
+            paginationList.innerHTML = html;
+        }
+
+        // Change page
+        function changePage(page) {
+            currentPage = page;
+            renderRequests();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Open status modal
+        function openStatusModal(requestId) {
+            document.getElementById('statusRequestId').value = requestId;
+            document.getElementById('newStatus').value = 'Pending';
+            document.getElementById('statusNotes').value = '';
+            document.getElementById('statusAlert').innerHTML = '';
+            
+            const modal = new bootstrap.Modal(document.getElementById('statusModal'));
+            modal.show();
+        }
+
+        // Update status
+        async function updateStatus() {
+            const requestId = document.getElementById('statusRequestId').value;
+            const status = document.getElementById('newStatus').value;
+            const notes = document.getElementById('statusNotes').value;
+
+            if (!requestId || !status) {
+                Utils.showAlert('Please select a status', 'warning', 'statusAlert');
+                return;
+            }
+
+            try {
+                const response = await api.admin.updateRequestStatus(requestId, {
+                    status,
+                    notes: notes || undefined
+                });
+
+                if (response.success) {
+                    Utils.showToast('Status updated successfully', 'success');
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('statusModal'));
+                    modal.hide();
+                    loadRequests();
+                } else {
+                    Utils.showAlert(response.message || 'Failed to update status', 'error', 'statusAlert');
+                }
+            } catch (error) {
+                console.error('Update status error:', error);
+                Utils.showAlert('Failed to update status', 'error', 'statusAlert');
+            }
+        }
+
+        // Initialize
+        loadRequests();
+    </script>
+</body>
+</html>
+

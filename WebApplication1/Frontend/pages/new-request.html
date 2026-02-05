@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Request - Maintenance Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">
+                <i class="fas fa-tools me-2"></i>
+                Maintenance Portal
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="fas fa-home me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="new-request.html">
+                            <i class="fas fa-plus me-1"></i>New Request
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="my-requests.html">
+                            <i class="fas fa-list me-1"></i>My Requests
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span id="userName">User</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card fade-in">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-plus-circle me-2"></i>Submit New Maintenance Request
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="alertContainer"></div>
+
+                        <form id="requestForm">
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="title" name="title" 
+                                           placeholder="Brief description of the issue" required minlength="5">
+                                    <div class="form-text">Provide a clear, concise title for your request</div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="category" name="category" required>
+                                        <option value="">Select a category</option>
+                                        <option value="Electrical">Electrical</option>
+                                        <option value="Plumbing">Plumbing</option>
+                                        <option value="HVAC">HVAC (Heating, Ventilation, AC)</option>
+                                        <option value="Structural">Structural</option>
+                                        <option value="Cleaning">Cleaning</option>
+                                        <option value="Security">Security</option>
+                                        <option value="Landscaping">Landscaping</option>
+                                        <option value="General">General</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="priority" name="priority" required>
+                                        <option value="Low">Low - Can wait</option>
+                                        <option value="Medium" selected>Medium - Needs attention</option>
+                                        <option value="High">High - Urgent</option>
+                                        <option value="Critical">Critical - Emergency</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label for="location" class="form-label">Location</label>
+                                    <input type="text" class="form-control" id="location" name="location" 
+                                           placeholder="e.g., Building A, Room 101">
+                                    <div class="form-text">Provide specific location where the issue is located</div>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="description" name="description" 
+                                              rows="5" placeholder="Provide detailed description of the issue..." 
+                                              required minlength="20" maxlength="5000"></textarea>
+                                    <div class="form-text">Include any relevant details, when it started, how often it occurs, etc. (Min 20 characters)</div>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label for="notes" class="form-label">Additional Notes</label>
+                                    <textarea class="form-control" id="notes" name="notes" 
+                                              rows="3" placeholder="Any additional information..." 
+                                              maxlength="1000"></textarea>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="scheduledDate" class="form-label">Preferred Date</label>
+                                    <input type="date" class="form-control" id="scheduledDate" name="scheduledDate">
+                                    <div class="form-text">When would you like this to be addressed?</div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="imageUrl" class="form-label">Image URL</label>
+                                    <input type="url" class="form-control" id="imageUrl" name="imageUrl" 
+                                           placeholder="https://example.com/image.jpg">
+                                    <div class="form-text">Link to an image of the issue (optional)</div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Request
+                                </button>
+                                <a href="dashboard.html" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips Sidebar -->
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Tips</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="mb-0">
+                            <li class="mb-2">Be specific about the location of the issue</li>
+                            <li class="mb-2">Include when the problem started</li>
+                            <li class="mb-2">Note any safety concerns</li>
+                            <li class="mb-2">Add photos when possible</li>
+                            <li class="mb-2">Provide access instructions if needed</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Emergency?</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2"><strong>For life-threatening emergencies, call 911 immediately.</strong></p>
+                        <p class="mb-0 small">For urgent safety issues, please select "Critical" priority and describe the situation in detail.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-3 mt-5" style="background: var(--primary-color); color: white;">
+        <p class="mb-0 small">&copy; 2024 Maintenance Portal. All rights reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        // Require authentication
+        Auth.requireAuth();
+
+        // Get user data
+        const user = Auth.getCurrentUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.fullName || user.email;
+        }
+
+        // Set minimum date to today
+        document.getElementById('scheduledDate').min = new Date().toISOString().split('T')[0];
+
+        // Form submission
+        document.getElementById('requestForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value;
+            const category = document.getElementById('category').value;
+            const priority = document.getElementById('priority').value;
+            const location = document.getElementById('location').value;
+            const description = document.getElementById('description').value;
+            const notes = document.getElementById('notes').value;
+            const scheduledDate = document.getElementById('scheduledDate').value;
+            const imageUrl = document.getElementById('imageUrl').value;
+
+            // Validation
+            if (!title || !category || !priority || !description) {
+                Utils.showAlert('Please fill in all required fields', 'warning', 'alertContainer');
+                return;
+            }
+
+            if (title.length < 5) {
+                Utils.showAlert('Title must be at least 5 characters', 'warning', 'alertContainer');
+                return;
+            }
+
+            if (description.length < 20) {
+                Utils.showAlert('Description must be at least 20 characters', 'warning', 'alertContainer');
+                return;
+            }
+
+            const requestData = {
+                title,
+                category,
+                priority,
+                location: location || undefined,
+                description,
+                notes: notes || undefined,
+                scheduledDate: scheduledDate || undefined,
+                imageUrl: imageUrl || undefined
+            };
+
+            await Maintenance.createRequest(requestData);
+        });
+    </script>
+</body>
+</html>
+
